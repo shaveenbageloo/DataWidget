@@ -11,6 +11,10 @@ const reSingle = new RegExp(`${AMOUNT}\\s*${QUAL}`, "i");
 // "remaining: 3.2 GB"
 const reLead = new RegExp(`${QUAL}\\s*:?\\s*${AMOUNT}`, "i");
 const reExpiry = /(?:expires?(?:\s+on)?|valid\s+(?:until|till|to)|renews?(?:\s+on)?)\s*:?\s*([^\n|]{3,40})/i;
+// Card layout: the amount alone on its line, label on the next line ("169.29 GB" / "Data").
+// Only accepted when the next line starts with "Data", so stray amounts are ignored.
+const reBare = new RegExp(`^${AMOUNT}$`, "i");
+const reDataLabel = /^data\b/i;
 
 const MB: Record<string, number> = { KB: 1 / 1024, MB: 1, GB: 1024, TB: 1024 * 1024 };
 
@@ -49,6 +53,7 @@ export function parseBuckets(text: string, amountMeans: "left" | "used" = "left"
     let used: number | null = null;
     let total: number | null = null;
     let prefix = "";
+    let nameOverride: string | null = null;
 
     const of = reOf.exec(line);
     if (of) {
@@ -70,10 +75,17 @@ export function parseBuckets(text: string, amountMeans: "left" | "used" = "left"
         const a = toMB(lead[2]!, lead[3]!);
         if (lead[1]!.toLowerCase() === "used") used = a; else left = a;
         prefix = line.slice(0, lead.index);
-      } else return;
+      } else {
+        const bare = reBare.exec(line);
+        const nextLine = lines[i + 1] ?? "";
+        if (!bare || !reDataLabel.test(nextLine)) return;
+        const a = toMB(bare[1]!, bare[2]!);
+        if (amountMeans === "used") used = a; else left = a;
+        nameOverride = clean(nextLine);
+      }
     }
 
-    const name = nameFor(i, prefix);
+    const name = nameOverride ?? nameFor(i, prefix);
     const key = `${name}|${left}|${used}|${total}`;
     if (seen.has(key)) return;
     seen.add(key);
