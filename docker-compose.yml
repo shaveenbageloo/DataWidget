@@ -10,11 +10,19 @@ services:
       - ./data:/data     # must be writable by pwuser (uid 1001 in the Playwright image): sudo chown -R 1001:1001 ./data
     ports:
       - "127.0.0.1:8089:8080"   # host 8089 -> container 8080; only the Cloudflare Tunnel (on the NAS) reaches this
+    networks:
+      - default
+      - tunnel           # lets cloudflared-tunnel reach http://nas-data-api:8080
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 60s
       timeout: 5s
       retries: 3
+
+networks:
+  tunnel:
+    external: true
+    name: cloudflare_tunnel_default   # the network the cloudflared-tunnel container runs on
 
   # Optional: skip this if you already run cloudflared elsewhere on the NAS.
   # In that case add a public hostname in Zero Trust -> Tunnels pointing at http://localhost:8089
