@@ -1,0 +1,27 @@
+{
+  "name": "nas-data-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Scrapes mobile data usage from provider websites and serves it as tiny JSON for a Home Screen widget",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "once": "tsx src/index.ts once",
+    "discover": "tsx src/index.ts discover",
+    "test:parse": "tsx src/parse.test.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "playwright": "1.49.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
