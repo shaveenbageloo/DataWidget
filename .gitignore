@@ -74,3 +74,21 @@ test-reports
 #     common/build.gitignore \
 #     common/logs.gitignore \
 #     ides/visual-studio-code.gitignore | sort -u > .gitignore
+
+# ==============================================================================
+# THIS REPO IS PUBLIC. NEVER COMMIT THESE.
+# ==============================================================================
+
+# Credentials and local config (keep the template)
+.env
+.env.*
+!.env.example
+
+# Scraped data, including the logged-in account page in data/discover/
+data/
+
+# Dependencies (installed by npm ci inside the Docker image)
+node_modules/
+
+# macOS
+.DS_Store
